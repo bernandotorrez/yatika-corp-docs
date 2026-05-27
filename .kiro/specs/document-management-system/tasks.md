@@ -257,8 +257,8 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     - Each with `rules()` and `authorize()` methods
     - _Requirements: 9.1, 9.8, 11.4_
 
-- [ ] 13. Implement Controllers
-  - [-] 13.1 Implement DocumentController
+- [x] 13. Implement Controllers
+  - [x] 13.1 Implement DocumentController
     - CRUD endpoints delegating to DocumentService
     - Upload endpoint triggering NumberGeneratorService and AI classification
     - Download endpoint serving file from MinIO
@@ -266,28 +266,28 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     - Return JSON responses for AJAX consumption
     - _Requirements: 3.1, 3.2, 3.3, 10.1_
 
-  - [-] 13.2 Implement ApprovalController
+  - [x] 13.2 Implement ApprovalController
     - Approve/reject endpoints delegating to ApprovalService
     - Pending queue endpoint for approver dashboard
     - Use ApproveDocumentRequest and RejectDocumentRequest
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-  - [-] 13.3 Implement SearchController
+  - [x] 13.3 Implement SearchController
     - Search endpoint delegating to SearchService
     - Use SearchRequest for validation
     - Return paginated JSON results
     - _Requirements: 6.1, 6.3, 6.4, 6.5, 6.6_
 
-  - [-] 13.4 Implement RoleController and CompanyController
+  - [x] 13.4 Implement RoleController and CompanyController
     - RoleController: CRUD for roles delegating to RBACService
     - CompanyController: Register, modify, deactivate subsidiaries delegating to CompanyService
     - Use StoreRoleRequest and StoreCompanyRequest
     - _Requirements: 5.4, 5.6, 12.1, 12.2_
 
-  - [ ] 13.5 Implement AuthController with throttling
+  - [x] 13.5 Implement AuthController with throttling
     - Login/logout endpoints
     - Enforce max 5 failed attempts per minute, lock for 60 seconds
-    - Use Laravel's built-in throttle middleware
+    - Use Laravel's built-in RateLimiter
     - _Requirements: 9.5, 9.6, 9.10_
 
   - [ ]* 13.6 Write property test for login throttle enforcement
@@ -295,20 +295,20 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     - For sequences of >5 failed attempts within 1 minute, assert subsequent attempts rejected for 60 seconds
     - **Validates: Requirements 9.10**
 
-- [ ] 14. Implement routes and middleware stack
-  - [~] 14.1 Define routes and apply middleware
+- [x] 14. Implement routes and middleware stack
+  - [x] 14.1 Define routes and apply middleware
     - Define API/web routes for all controllers
     - Apply auth middleware to all protected routes
     - Apply CSRF middleware to state-changing requests
-    - Apply RBAC middleware per-route
+    - Apply RBAC middleware per-route (permission middleware)
     - Apply throttle middleware to auth routes
     - _Requirements: 9.4, 9.5, 9.9_
 
-- [~] 15. Checkpoint - Backend complete
+- [x] 15. Checkpoint - Backend complete
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 16. Implement Blade views and AJAX UI
-  - [~] 16.1 Create Blade layout and document views
+- [x] 16. Implement Blade views and AJAX UI
+  - [x] 16.1 Create Blade layout and document views
     - Create main layout with responsive design (768px-1920px)
     - Create document list view with pagination controls
     - Create document upload form with AI suggestion display
@@ -316,7 +316,7 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     - Use `{{ }}` syntax for XSS protection
     - _Requirements: 9.3, 10.7_
 
-  - [~] 16.2 Implement jQuery AJAX interactions
+  - [x] 16.2 Implement jQuery AJAX interactions
     - Implement AJAX for all CRUD operations (no page reloads)
     - Implement 1-second debounce on search input
     - Implement pagination navigation via AJAX
@@ -324,15 +324,15 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     - Implement SweetAlert2 confirmation dialogs for destructive actions
     - _Requirements: 6.2, 7.2, 7.4, 10.1, 10.4, 10.5, 10.6_
 
-  - [~] 16.3 Implement SweetAlert2 notifications
+  - [x] 16.3 Implement SweetAlert2 notifications
     - Success toasts auto-dismiss after 3 seconds
     - Error toasts auto-dismiss after 5 seconds
     - Error categorization (server error, network timeout, validation failure)
     - Approval/rejection notifications to document uploader
     - _Requirements: 4.5, 4.6, 10.2, 10.3, 10.8_
 
-- [ ] 17. Implement admin views
-  - [~] 17.1 Create role management and company management views
+- [x] 17. Implement admin views
+  - [x] 17.1 Create role management and company management views
     - Create role CRUD interface with permission matrix
     - Create company registry interface with add/modify/deactivate
     - Use AJAX for all operations
@@ -346,7 +346,7 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     - Ensure `Storage::disk('minio')` works for put/get/delete operations
     - _Requirements: 3.1_
 
-- [~] 19. Final checkpoint - Full system integration
+- [x] 19. Final checkpoint - Full system integration
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
