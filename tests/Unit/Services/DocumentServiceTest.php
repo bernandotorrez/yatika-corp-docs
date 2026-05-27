@@ -9,6 +9,8 @@ use App\Services\Interfaces\RBACServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 
+uses(Tests\TestCase::class);
+
 beforeEach(function () {
     $this->documentRepository = Mockery::mock(DocumentRepositoryInterface::class);
     $this->numberGeneratorService = Mockery::mock(NumberGeneratorServiceInterface::class);

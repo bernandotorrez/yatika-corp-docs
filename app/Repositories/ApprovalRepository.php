@@ -21,7 +21,7 @@ class ApprovalRepository implements ApprovalRepositoryInterface
             $query->whereIn('origin_code', $originCodes);
         }
 
-        return $query->orderBy('uploaded_at', 'asc')->get();
+        return $query->with('uploader:id,name')->orderBy('uploaded_at', 'asc')->get();
     }
 
     /**

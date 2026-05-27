@@ -308,35 +308,87 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 16. Implement Blade views and AJAX UI
+  - [x] 16.0 Set up DaisyUI 5 and Tailwind CSS 4
+    - Install DaisyUI 5: `npm i -D daisyui@latest`
+    - Update the project CSS file (e.g. `resources/css/app.css`) to include:
+      ```css
+      @import "tailwindcss";
+      @plugin "daisyui" {
+        themes: corporate --default;
+      }
+      ```
+    - Do NOT use `tailwind.config.js` — Tailwind CSS v4 only needs the CSS file configuration
+    - Verify the build compiles successfully: `npm run build`
+    - Confirm DaisyUI component classes (e.g. `btn`, `card`) are available in compiled output
+    - _Requirements: 9.3, 10.7_
+
   - [x] 16.1 Create Blade layout and document views
-    - Create main layout with responsive design (768px-1920px)
-    - Create document list view with pagination controls
-    - Create document upload form with AI suggestion display
-    - Create document detail/approval view
-    - Use `{{ }}` syntax for XSS protection
+    - Create main layout with responsive design (768px-1920px) using DaisyUI `drawer` component:
+      - Wrap entire page in `<div class="drawer lg:drawer-open">` for sidebar + content layout
+      - Sidebar: `<div class="drawer-side">` containing a `<ul class="menu bg-base-200 min-h-full w-64 p-4">` with navigation items
+      - Top bar: `<div class="navbar bg-base-100 shadow-sm">` inside `drawer-content`, including `avatar` for user profile display and `breadcrumbs` for navigation context
+      - Main content area inside `<div class="drawer-content">`
+    - Create document list view:
+      - Use `<table class="table table-zebra w-full">` for the document list
+      - Status column: use `<span class="badge badge-success">Approved</span>`, `<span class="badge badge-warning">Pending</span>`, `<span class="badge badge-error">Rejected</span>`
+      - Action buttons per row: `<button class="btn btn-ghost btn-sm">` with `tooltip` for icon hints
+      - Filter bar: use `<select class="select select-bordered">` and `<input class="input input-bordered">` for filter fields; wrap filter dropdowns in `dropdown` component
+      - Category tabs: use `<div class="tabs tabs-bordered">` with `<button class="tab tab-active">` to switch between General and Technical document views
+      - Pagination: use `<div class="join">` with `<button class="join-item btn">` for pagination controls
+    - Create document upload form:
+      - Wrap form in `<div class="card bg-base-100 shadow-md"><div class="card-body">`
+      - File input: `<input type="file" class="file-input file-input-bordered w-full">`
+      - Text fields: `<input class="input input-bordered w-full">` for title, description, etc.
+      - Select fields: `<select class="select select-bordered w-full">` for Discipline_Code, Document_Type_Code, Origin_Code
+      - Textarea: `<textarea class="textarea textarea-bordered w-full">` for notes/description
+      - AI suggestion display: render inside a `<div class="alert alert-info">` with accept/reject `btn btn-sm` buttons
+      - Submit button: `<button class="btn btn-primary w-full">`
+    - Create document detail/approval view:
+      - Wrap document metadata in `<div class="card bg-base-100 shadow-md"><div class="card-body">`
+      - Document status: `<span class="badge badge-lg badge-success/warning/error">`
+      - Approval actions: `<button class="btn btn-success">Approve</button>` and `<button class="btn btn-error">Reject</button>` inside `<div class="card-actions">`
+      - Rejection reason field: `<textarea class="textarea textarea-bordered w-full">`
+    - Dashboard statistics: use `<div class="stat">` with `<div class="stat-title">` and `<div class="stat-value">` for document counts by status
+    - Use `{{ }}` syntax for XSS protection on all dynamic values
     - _Requirements: 9.3, 10.7_
 
   - [x] 16.2 Implement jQuery AJAX interactions
     - Implement AJAX for all CRUD operations (no page reloads)
     - Implement 1-second debounce on search input
     - Implement pagination navigation via AJAX
-    - Show loading indicators within 200ms, remove within 500ms after completion
-    - Implement SweetAlert2 confirmation dialogs for destructive actions
+    - Loading states: add `<span class="loading loading-spinner loading-sm"></span>` inside buttons during requests; also add `btn-disabled` class to the triggering button while the request is in flight; remove both within 500ms after completion
+    - Show loading indicators within 200ms of request start
+    - Implement SweetAlert2 confirmation dialogs for destructive actions (delete, reject)
     - _Requirements: 6.2, 7.2, 7.4, 10.1, 10.4, 10.5, 10.6_
 
-  - [x] 16.3 Implement SweetAlert2 notifications
-    - Success toasts auto-dismiss after 3 seconds
-    - Error toasts auto-dismiss after 5 seconds
+  - [x] 16.3 Implement notifications
+    - Use DaisyUI `alert` components for inline page notifications:
+      - `<div role="alert" class="alert alert-success">` for success messages
+      - `<div role="alert" class="alert alert-error">` for error messages
+      - `<div role="alert" class="alert alert-warning">` for warnings
+      - `<div role="alert" class="alert alert-info">` for informational messages
+    - Use SweetAlert2 toasts for transient pop-up notifications (auto-dismiss):
+      - Success toasts auto-dismiss after 3 seconds
+      - Error toasts auto-dismiss after 5 seconds
+      - Style SweetAlert2 toasts using daisyUI semantic color variables (e.g. `var(--color-success)`) for consistency with the active theme
     - Error categorization (server error, network timeout, validation failure)
     - Approval/rejection notifications to document uploader
     - _Requirements: 4.5, 4.6, 10.2, 10.3, 10.8_
 
 - [x] 17. Implement admin views
   - [x] 17.1 Create role management and company management views
-    - Create role CRUD interface with permission matrix
-    - Create company registry interface with add/modify/deactivate
-    - Use AJAX for all operations
-    - Hide UI elements based on user permissions
+    - Create role CRUD interface with permission matrix:
+      - Render the permission matrix as a `<table class="table table-zebra">` with roles as columns and permissions as rows
+      - Use `<input type="checkbox" class="checkbox checkbox-primary">` for each permission cell
+      - Role action buttons: `<button class="btn btn-primary btn-sm">Add Role</button>`, `<button class="btn btn-error btn-sm">Delete</button>`
+      - Wrap create/edit role form in a DaisyUI `modal` (`<dialog class="modal">` with `<div class="modal-box">` and `<div class="modal-action">`) triggered via AJAX
+      - Use `<input class="input input-bordered w-full">` for role name field
+    - Create company registry interface:
+      - List companies in a `<table class="table table-zebra">` with status shown as `<span class="badge badge-success">Active</span>` or `<span class="badge badge-error">Inactive</span>`
+      - Add/edit company form in a DaisyUI `modal` with `<input class="input input-bordered">` for Origin_Code and name fields
+      - Deactivate action: `<button class="btn btn-warning btn-sm">Deactivate</button>` with SweetAlert2 confirmation dialog
+    - Use AJAX for all operations; show `loading loading-spinner` inside buttons during requests
+    - Hide UI elements based on user permissions (controlled server-side via Blade `@can` / `@cannot`)
     - _Requirements: 5.1, 5.4, 12.1, 12.2_
 
 - [x] 18. Configure MinIO and filesystems
@@ -374,8 +426,9 @@ This plan implements a complete Document Management System (DMS) for Yatika Corp
     { "id": 6, "tasks": ["8.2", "8.3", "9.2", "9.3", "9.4", "11.2", "12.1"] },
     { "id": 7, "tasks": ["13.1", "13.2", "13.3", "13.4", "13.5"] },
     { "id": 8, "tasks": ["13.6", "14.1"] },
-    { "id": 9, "tasks": ["16.1", "17.1"] },
-    { "id": 10, "tasks": ["16.2", "16.3"] }
+    { "id": 9, "tasks": ["16.0"] },
+    { "id": 10, "tasks": ["16.1", "17.1"] },
+    { "id": 11, "tasks": ["16.2", "16.3"] }
   ]
 }
 ```

@@ -175,19 +175,41 @@ class AIClassificationService implements AIClassificationServiceInterface
     }
 
     /**
-     * Check if a discipline code is valid (from master data).
+     * Check if a discipline code is valid against the built-in constant list.
+     * Falls back to DB lookup only when master data has been seeded.
      */
     private function isValidDisciplineCode(string $code): bool
     {
-        return \App\Models\DisciplineCode::where('code', $code)->where('is_active', true)->exists();
+        // First check against built-in constants (always available)
+        if (in_array($code, self::VALID_DISCIPLINE_CODES, true)) {
+            return true;
+        }
+
+        // Also check DB for any custom codes added via master data management
+        try {
+            return \App\Models\DisciplineCode::where('code', $code)->where('is_active', true)->exists();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
-     * Check if a document type code is valid (from master data).
+     * Check if a document type code is valid against the built-in constant list.
+     * Falls back to DB lookup only when master data has been seeded.
      */
     private function isValidDocumentTypeCode(string $code): bool
     {
-        return \App\Models\DocumentTypeCode::where('code', $code)->where('is_active', true)->exists();
+        // First check against built-in constants (always available)
+        if (in_array($code, self::VALID_DOCUMENT_TYPE_CODES, true)) {
+            return true;
+        }
+
+        // Also check DB for any custom codes added via master data management
+        try {
+            return \App\Models\DocumentTypeCode::where('code', $code)->where('is_active', true)->exists();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

@@ -23,12 +23,17 @@ class DocumentController extends Controller
 
     /**
      * List documents for the authenticated user with pagination.
+     * Returns a Blade view for browser requests, JSON for AJAX/API requests.
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): \Illuminate\Http\JsonResponse|\Illuminate\View\View
     {
+        // Return the Blade view for normal browser navigation
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return view('documents.index');
+        }
+
         try {
-            $filters = $request->only(['status', 'discipline_code', 'document_type_code', 'origin_code', 'project_code']);
-            $pagination = $request->only(['page', 'per_page']);
+            $filters = $request->only(['status', 'discipline_code', 'document_type_code', 'origin_code', 'project_code', 'document_category', 'search']);            $pagination = $request->only(['page', 'per_page']);
 
             $documents = $this->documentService->listForUser(
                 auth()->user(),
@@ -106,9 +111,15 @@ class DocumentController extends Controller
 
     /**
      * Get a document by ID.
+     * Returns a Blade view for browser requests, JSON for AJAX/API requests.
      */
-    public function show(int $id): JsonResponse
+    public function show(Request $request, int $id): JsonResponse|\Illuminate\View\View
     {
+        // Return the Blade view for normal browser navigation
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return view('documents.show');
+        }
+
         try {
             $document = $this->documentService->getById($id);
 

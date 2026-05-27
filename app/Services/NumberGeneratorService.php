@@ -33,40 +33,43 @@ class NumberGeneratorService implements NumberGeneratorServiceInterface
     private ?array $systemAreaCodes = null;
 
     /**
-     * Get valid discipline codes from master data.
+     * Get valid discipline codes from master data, falling back to built-in constants.
      */
     public function getDisciplineCodes(): array
     {
         if ($this->disciplineCodes === null) {
-            $this->disciplineCodes = DisciplineCode::where('is_active', true)
+            $codes = DisciplineCode::where('is_active', true)
                 ->pluck('code')
                 ->toArray();
+            $this->disciplineCodes = !empty($codes) ? $codes : self::DISCIPLINE_CODES;
         }
         return $this->disciplineCodes;
     }
 
     /**
-     * Get valid document type codes from master data.
+     * Get valid document type codes from master data, falling back to built-in constants.
      */
     public function getDocumentTypeCodes(): array
     {
         if ($this->documentTypeCodes === null) {
-            $this->documentTypeCodes = DocumentTypeCode::where('is_active', true)
+            $codes = DocumentTypeCode::where('is_active', true)
                 ->pluck('code')
                 ->toArray();
+            $this->documentTypeCodes = !empty($codes) ? $codes : self::DOCUMENT_TYPE_CODES;
         }
         return $this->documentTypeCodes;
     }
 
     /**
-     * Get valid system area codes from master data.
+     * Get valid system area codes from master data, falling back to built-in constants.
      */
     public function getSystemAreaCodes(): array
     {
         if ($this->systemAreaCodes === null) {
-            $this->systemAreaCodes = SystemAreaCode::where('is_active', true)
+            $codes = SystemAreaCode::where('is_active', true)
                 ->pluck('code')
                 ->toArray();
+            $this->systemAreaCodes = !empty($codes) ? $codes : self::SYSTEM_AREA_CODES;
         }
         return $this->systemAreaCodes;
     }

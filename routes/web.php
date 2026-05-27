@@ -16,111 +16,211 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Login page (GET) - no auth, no CSRF check needed for display
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
 
-Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+// Login POST - throttle: max 5 attempts per minute per IP
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('auth.login');
 
 /*
 |--------------------------------------------------------------------------
-| Authenticated Routes
+| Protected Routes (authentication required)
 |--------------------------------------------------------------------------
 */
 
 Route::middleware(['auth'])->group(function () {
 
     // Logout
-    Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('auth.logout');
 
     // Dashboard
     Route::get('/', function () {
         return view('dashboard');
     })->name('dashboard');
 
-    // Document CRUD
-    Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
-    Route::get('/documents/upload', function () {
-        return view('documents.upload');
-    })->name('documents.upload.form');
-    Route::post('/documents', [DocumentController::class, 'store'])
-        ->middleware('permission:upload')
-        ->name('documents.store');
-    Route::get('/documents/{id}', [DocumentController::class, 'show'])->name('documents.show');
-    Route::delete('/documents/{id}', [DocumentController::class, 'destroy'])
-        ->middleware('permission:delete')
-        ->name('documents.destroy');
-    Route::get('/documents/{id}/download', [DocumentController::class, 'download'])
-        ->middleware('permission:download')
-        ->name('documents.download');
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard.index');
 
-    // Search
-    Route::get('/search', [SearchController::class, 'search'])->name('search');
+    /*
+    |--------------------------------------------------------------------------
+    | Document Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('documents')->name('documents.')->group(function () {
+        // List documents - requires 'view' permission
+        Route::get('/', [DocumentController::class, 'index'])
+            ->middleware('permission:view')
+            ->name('index');
 
-    // Approval workflow
-    Route::get('/approvals', [ApprovalController::class, 'index'])
-        ->middleware('permission:approve')
-        ->name('approvals.index');
-    Route::post('/approvals/approve', [ApprovalController::class, 'approve'])
-        ->middleware('permission:approve')
-        ->name('approvals.approve');
-    Route::post('/approvals/reject', [ApprovalController::class, 'reject'])
-        ->middleware('permission:approve')
-        ->name('approvals.reject');
+        // Upload form (GET) - requires 'upload' permission
+        Route::get('/create', function () {
+            return view('documents.create');
+        })->middleware('permission:upload')->name('create');
 
-    // Role management (admin only)
-    Route::prefix('admin')->group(function () {
-        Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
-        Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
-        Route::put('/roles/{id}', [RoleController::class, 'update'])->name('roles.update');
-        Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
+        // Store new document (POST) - requires 'upload' permission
+        Route::post('/', [DocumentController::class, 'store'])
+            ->middleware('permission:upload')
+            ->name('store');
 
-        // Company management
-        Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
-        Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
-        Route::put('/companies/{id}', [CompanyController::class, 'update'])->name('companies.update');
-        Route::post('/companies/{id}/deactivate', [CompanyController::class, 'deactivate'])->name('companies.deactivate');
+        // Show single document - requires 'view' permission
+        Route::get('/{id}', [DocumentController::class, 'show'])
+            ->middleware('permission:view')
+            ->name('show');
 
-        // Master Data Page (combined - legacy)
-        Route::get('/master-data', function () {
-            return view('admin.master-data');
-        })->name('admin.master-data');
+        // Download document - requires 'download' permission
+        Route::get('/{id}/download', [DocumentController::class, 'download'])
+            ->middleware('permission:download')
+            ->name('download');
 
-        // Master Data Individual Pages
-        Route::get('/master-data/discipline-codes', function () {
-            return view('admin.discipline-codes');
-        })->name('admin.discipline-codes');
-        Route::get('/master-data/document-type-codes', function () {
-            return view('admin.document-type-codes');
-        })->name('admin.document-type-codes');
-        Route::get('/master-data/system-area-codes', function () {
-            return view('admin.system-area-codes');
-        })->name('admin.system-area-codes');
-
-        // Master Data - Discipline Codes
-        Route::get('/master/discipline-codes', [MasterDataController::class, 'disciplineCodes'])->name('master.discipline-codes.index');
-        Route::post('/master/discipline-codes', [MasterDataController::class, 'storeDisciplineCode'])->name('master.discipline-codes.store');
-        Route::put('/master/discipline-codes/{id}', [MasterDataController::class, 'updateDisciplineCode'])->name('master.discipline-codes.update');
-        Route::delete('/master/discipline-codes/{id}', [MasterDataController::class, 'destroyDisciplineCode'])->name('master.discipline-codes.destroy');
-        Route::post('/master/discipline-codes/{id}/toggle', [MasterDataController::class, 'toggleDisciplineCode'])->name('master.discipline-codes.toggle');
-
-        // Master Data - Document Type Codes
-        Route::get('/master/document-type-codes', [MasterDataController::class, 'documentTypeCodes'])->name('master.document-type-codes.index');
-        Route::post('/master/document-type-codes', [MasterDataController::class, 'storeDocumentTypeCode'])->name('master.document-type-codes.store');
-        Route::put('/master/document-type-codes/{id}', [MasterDataController::class, 'updateDocumentTypeCode'])->name('master.document-type-codes.update');
-        Route::delete('/master/document-type-codes/{id}', [MasterDataController::class, 'destroyDocumentTypeCode'])->name('master.document-type-codes.destroy');
-        Route::post('/master/document-type-codes/{id}/toggle', [MasterDataController::class, 'toggleDocumentTypeCode'])->name('master.document-type-codes.toggle');
-
-        // Master Data - System Area Codes
-        Route::get('/master/system-area-codes', [MasterDataController::class, 'systemAreaCodes'])->name('master.system-area-codes.index');
-        Route::post('/master/system-area-codes', [MasterDataController::class, 'storeSystemAreaCode'])->name('master.system-area-codes.store');
-        Route::put('/master/system-area-codes/{id}', [MasterDataController::class, 'updateSystemAreaCode'])->name('master.system-area-codes.update');
-        Route::delete('/master/system-area-codes/{id}', [MasterDataController::class, 'destroySystemAreaCode'])->name('master.system-area-codes.destroy');
-        Route::post('/master/system-area-codes/{id}/toggle', [MasterDataController::class, 'toggleSystemAreaCode'])->name('master.system-area-codes.toggle');
-
-        // Audit Logs
-        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs');
-        Route::get('/audit-logs/data', [AuditLogController::class, 'data'])->name('admin.audit-logs.data');
-        Route::get('/audit-logs/users', [AuditLogController::class, 'users'])->name('admin.audit-logs.users');
+        // Delete document (DELETE) - requires 'delete' permission
+        Route::delete('/{id}', [DocumentController::class, 'destroy'])
+            ->middleware('permission:delete')
+            ->name('destroy');
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Approval Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('approvals')->name('approvals.')->group(function () {
+        // Pending approval queue - requires 'approve' permission
+        Route::get('/', [ApprovalController::class, 'index'])
+            ->middleware('permission:approve')
+            ->name('index');
+
+        // Approve a document (POST) - requires 'approve' permission
+        Route::post('/approve', [ApprovalController::class, 'approve'])
+            ->middleware('permission:approve')
+            ->name('approve');
+
+        // Reject a document (POST) - requires 'approve' permission
+        Route::post('/reject', [ApprovalController::class, 'reject'])
+            ->middleware('permission:approve')
+            ->name('reject');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Search Routes
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('search')->name('search.')->group(function () {
+        // Search page (GET)
+        Route::get('/', function () {
+            return view('search.index');
+        })->middleware('permission:view')->name('index');
+
+        // Search endpoint (GET with query params) - requires 'view' permission
+        Route::get('/results', [SearchController::class, 'search'])
+            ->middleware('permission:view')
+            ->name('results');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Role Management Routes (admin only)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('roles')->name('roles.')->group(function () {
+        // List roles
+        Route::get('/', [RoleController::class, 'index'])
+            ->middleware('permission:manage_roles')
+            ->name('index');
+
+        // Create role (POST)
+        Route::post('/', [RoleController::class, 'store'])
+            ->middleware('permission:manage_roles')
+            ->name('store');
+
+        // Update role (PUT)
+        Route::put('/{id}', [RoleController::class, 'update'])
+            ->middleware('permission:manage_roles')
+            ->name('update');
+
+        // Delete role (DELETE)
+        Route::delete('/{id}', [RoleController::class, 'destroy'])
+            ->middleware('permission:manage_roles')
+            ->name('destroy');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Company / Subsidiary Management Routes (admin only)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('companies')->name('companies.')->group(function () {
+        // List companies
+        Route::get('/', [CompanyController::class, 'index'])
+            ->middleware('permission:manage_companies')
+            ->name('index');
+
+        // Register new company (POST)
+        Route::post('/', [CompanyController::class, 'store'])
+            ->middleware('permission:manage_companies')
+            ->name('store');
+
+        // Update company (PUT)
+        Route::put('/{id}', [CompanyController::class, 'update'])
+            ->middleware('permission:manage_companies')
+            ->name('update');
+
+        // Deactivate company (POST - not DELETE since it's a soft state change)
+        Route::post('/{id}/deactivate', [CompanyController::class, 'deactivate'])
+            ->middleware('permission:manage_companies')
+            ->name('deactivate');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Master Data Routes (admin only)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('master-data')->name('master-data.')->middleware('permission:manage_master_data')->group(function () {
+
+        // Discipline Codes
+        Route::prefix('discipline-codes')->name('discipline-codes.')->group(function () {
+            Route::get('/', [MasterDataController::class, 'disciplineCodes'])->name('index');
+            Route::post('/', [MasterDataController::class, 'storeDisciplineCode'])->name('store');
+            Route::put('/{id}', [MasterDataController::class, 'updateDisciplineCode'])->name('update');
+            Route::delete('/{id}', [MasterDataController::class, 'destroyDisciplineCode'])->name('destroy');
+            Route::post('/{id}/toggle', [MasterDataController::class, 'toggleDisciplineCode'])->name('toggle');
+        });
+
+        // Document Type Codes
+        Route::prefix('document-type-codes')->name('document-type-codes.')->group(function () {
+            Route::get('/', [MasterDataController::class, 'documentTypeCodes'])->name('index');
+            Route::post('/', [MasterDataController::class, 'storeDocumentTypeCode'])->name('store');
+            Route::put('/{id}', [MasterDataController::class, 'updateDocumentTypeCode'])->name('update');
+            Route::delete('/{id}', [MasterDataController::class, 'destroyDocumentTypeCode'])->name('destroy');
+            Route::post('/{id}/toggle', [MasterDataController::class, 'toggleDocumentTypeCode'])->name('toggle');
+        });
+
+        // System Area Codes
+        Route::prefix('system-area-codes')->name('system-area-codes.')->group(function () {
+            Route::get('/', [MasterDataController::class, 'systemAreaCodes'])->name('index');
+            Route::post('/', [MasterDataController::class, 'storeSystemAreaCode'])->name('store');
+            Route::put('/{id}', [MasterDataController::class, 'updateSystemAreaCode'])->name('update');
+            Route::delete('/{id}', [MasterDataController::class, 'destroySystemAreaCode'])->name('destroy');
+            Route::post('/{id}/toggle', [MasterDataController::class, 'toggleSystemAreaCode'])->name('toggle');
+        });
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Audit Log Routes (admin only)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('audit-logs')->name('audit-logs.')->middleware('permission:view_audit_logs')->group(function () {
+        Route::get('/', [AuditLogController::class, 'index'])->name('index');
+        Route::get('/data', [AuditLogController::class, 'data'])->name('data');
+        Route::get('/users', [AuditLogController::class, 'users'])->name('users');
+    });
+
 });

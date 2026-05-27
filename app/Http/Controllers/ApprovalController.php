@@ -19,9 +19,15 @@ class ApprovalController extends Controller
 
     /**
      * Get pending approval queue for the current user.
+     * Returns a Blade view for browser requests, JSON for AJAX/API requests.
      */
-    public function index(): JsonResponse
+    public function index(\Illuminate\Http\Request $request): JsonResponse|\Illuminate\View\View
     {
+        // Return the Blade view for normal browser navigation
+        if (! $request->expectsJson() && ! $request->ajax()) {
+            return view('approvals.index');
+        }
+
         try {
             $queue = $this->approvalService->getPendingQueue(auth()->id());
 

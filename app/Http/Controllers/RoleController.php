@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Exceptions\RoleInUseException;
 use App\Exceptions\SystemRoleProtectionException;
 use App\Http\Requests\StoreRoleRequest;
+use App\Models\Company;
 use App\Models\Role;
 use App\Services\AuditLogService;
 use App\Services\Interfaces\RBACServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use InvalidArgumentException;
 
 class RoleController extends Controller
@@ -19,9 +21,16 @@ class RoleController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
-        return response()->json(Role::all());
+        if ($request->expectsJson()) {
+            return response()->json(Role::all());
+        }
+
+        return view('roles.index', [
+            'roles'     => Role::all(),
+            'companies' => Company::where('status', 'active')->get(),
+        ]);
     }
 
     public function store(StoreRoleRequest $request): JsonResponse

@@ -17,7 +17,11 @@ class RBACService implements RBACServiceInterface
     /**
      * Valid actions in the system.
      */
-    public const VALID_ACTIONS = ['upload', 'view', 'download', 'approve', 'delete'];
+    public const VALID_ACTIONS = [
+        'upload', 'view', 'download', 'approve', 'delete',
+        'manage_roles', 'manage_companies', 'manage_master_data', 'view_audit_logs',
+        'cross_subsidiary_view',
+    ];
 
     /**
      * Maximum number of roles a user can have.
@@ -83,6 +87,7 @@ class RBACService implements RBACServiceInterface
 
     /**
      * Extract permissions from a role's JSON permissions field into a PermissionSet.
+     * Handles both array-of-origin-codes format and boolean true/false format.
      */
     private function extractPermissionsFromRole(Role $role): PermissionSet
     {
@@ -90,9 +95,20 @@ class RBACService implements RBACServiceInterface
         $normalized = [];
 
         foreach (self::VALID_ACTIONS as $action) {
-            if (isset($permissions[$action]) && is_array($permissions[$action])) {
-                $normalized[$action] = $permissions[$action];
+            if (!isset($permissions[$action])) {
+                continue;
             }
+
+            $value = $permissions[$action];
+
+            if (is_array($value) && !empty($value)) {
+                // Standard format: array of origin codes
+                $normalized[$action] = $value;
+            } elseif ($value === true) {
+                // Boolean true means globally allowed (wildcard)
+                $normalized[$action] = ['*'];
+            }
+            // false or empty array = no permission, skip
         }
 
         return new PermissionSet($normalized);
@@ -139,8 +155,11 @@ class RBACService implements RBACServiceInterface
             return true;
         }
 
-        // System admin role must retain full access (wildcard on all actions)
-        foreach (self::VALID_ACTIONS as $action) {
+        // Core document actions that system admin must retain full access to
+        $coreActions = ['upload', 'view', 'download', 'approve', 'delete'];
+
+        // System admin role must retain full access (wildcard on all core actions)
+        foreach ($coreActions as $action) {
             if (!isset($newPermissions[$action]) || !in_array('*', $newPermissions[$action], true)) {
                 return false;
             }
@@ -244,9 +263,10 @@ class RBACService implements RBACServiceInterface
     /**
      * Validate the permissions structure.
      *
-     * Each key must be a valid action and each value must be an array of origin codes (strings).
+     * Each key must be a valid action and each value must be an array of origin codes (strings)
+     * or a boolean (for admin-level actions like manage_roles).
      *
-     * @param array<string, array<string>> $permissions
+     * @param array<string, mixed> $permissions
      * @return void
      *
      * @throws InvalidArgumentException
@@ -257,20 +277,25 @@ class RBACService implements RBACServiceInterface
             throw new InvalidArgumentException('Permissions must not be empty.');
         }
 
-        foreach ($permissions as $action => $originCodes) {
+        foreach ($permissions as $action => $value) {
             if (!in_array($action, self::VALID_ACTIONS, true)) {
                 throw new InvalidArgumentException(
                     "Invalid action '{$action}'. Valid actions are: " . implode(', ', self::VALID_ACTIONS)
                 );
             }
 
-            if (!is_array($originCodes)) {
+            // Boolean is valid for admin-level actions
+            if (is_bool($value)) {
+                continue;
+            }
+
+            if (!is_array($value)) {
                 throw new InvalidArgumentException(
-                    "Origin codes for action '{$action}' must be an array."
+                    "Origin codes for action '{$action}' must be an array or boolean."
                 );
             }
 
-            foreach ($originCodes as $code) {
+            foreach ($value as $code) {
                 if (!is_string($code)) {
                     throw new InvalidArgumentException(
                         "Each origin code for action '{$action}' must be a string."

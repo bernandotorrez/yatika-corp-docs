@@ -68,6 +68,20 @@ class DocumentRepository implements DocumentRepositoryInterface
             $query->where('uploaded_by', $filters['uploaded_by']);
         }
 
+        // Document category filter (general / technical)
+        if (!empty($filters['document_category'])) {
+            $query->where('document_category', $filters['document_category']);
+        }
+
+        // Keyword search across document_number and title
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('document_number', 'like', '%' . $search . '%')
+                  ->orWhere('title', 'like', '%' . $search . '%');
+            });
+        }
+
         // Date range filters
         if (isset($filters['date_from'])) {
             $query->where('uploaded_at', '>=', $filters['date_from']);

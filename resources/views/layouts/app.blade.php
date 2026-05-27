@@ -1,539 +1,319 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="yatika-light" id="html-root">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Yatika Corp') }} - @yield('title')</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>@yield('title', 'DMS') — Yatika Corp</title>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        :root {
-            --navy: #00325f;
-            --navy-deep: #00294e;
-            --blue: #005ad4;
-            --text: #101a33;
-            --muted: #61708b;
-            --line: #d9e1ec;
-            --page: #f8fafc;
-        }
 
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            color: var(--text);
-            background: var(--page);
-        }
-
-        button,
-        input,
-        select {
-            font: inherit;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .app-shell {
-            min-height: 100vh;
-            display: flex;
-            background: #f7f9fc;
-        }
-
-        .app-sidebar {
-            position: fixed;
-            inset: 0 auto 0 0;
-            z-index: 40;
-            width: 238px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            color: #ffffff;
-            background:
-                radial-gradient(circle at 42% 12%, rgba(0, 116, 207, 0.32), transparent 34%),
-                radial-gradient(circle at 100% 55%, rgba(0, 74, 130, 0.4), transparent 42%),
-                linear-gradient(180deg, #00345f 0%, #002d55 48%, #002a50 100%);
-        }
-
-        .app-sidebar::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle, rgba(55, 147, 229, 0.16) 1px, transparent 1.5px);
-            background-size: 17px 17px;
-            opacity: 0.35;
-            pointer-events: none;
-        }
-
-        .sidebar-logo,
-        .sidebar-nav,
-        .sidebar-footer {
-            position: relative;
-            z-index: 1;
-        }
-
-        .sidebar-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 24px 20px 20px;
-        }
-
-        .sidebar-mark {
-            width: 44px;
-            height: 48px;
-            flex: 0 0 auto;
-        }
-
-        .sidebar-logo-title {
-            display: block;
-            font-size: 24px;
-            line-height: 1;
-            font-weight: 800;
-            letter-spacing: 0;
-        }
-
-        .sidebar-logo-subtitle {
-            display: block;
-            margin-top: 6px;
-            color: rgba(255, 255, 255, 0.82);
-            font-size: 9px;
-            font-weight: 600;
-            letter-spacing: 0;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
-
-        .sidebar-nav {
-            display: grid;
-            gap: 8px;
-            padding: 34px 10px 16px;
-        }
-
-        .nav-link {
-            min-height: 45px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 16px;
-            border-radius: 6px;
-            color: #f2f7ff;
-            font-size: 14px;
-            font-weight: 600;
-            transition: background 0.16s ease, color 0.16s ease;
-        }
-
-        .nav-link svg {
-            width: 20px;
-            height: 20px;
-            flex: 0 0 auto;
-        }
-
-        .nav-link:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .nav-link.active {
-            color: #ffffff;
-            background: linear-gradient(180deg, #1477dc 0%, #0662c7 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        }
-
-        .nav-chevron {
-            width: 14px !important;
-            height: 14px !important;
-            margin-left: auto;
-        }
-
-        .sidebar-footer {
-            margin: auto 20px 28px;
-            padding-top: 22px;
-            border-top: 1px solid rgba(255, 255, 255, 0.18);
-            text-align: center;
-        }
-
-        .sidebar-footer strong {
-            display: block;
-            font-size: 13px;
-            font-weight: 800;
-        }
-
-        .sidebar-footer span {
-            display: block;
-            margin-top: 7px;
-            color: rgba(255, 255, 255, 0.78);
-            font-size: 11px;
-        }
-
-        .app-main {
-            width: calc(100% - 238px);
-            min-height: 100vh;
-            margin-left: 238px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .app-header {
-            position: sticky;
-            top: 0;
-            z-index: 30;
-            height: 68px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 27px 0 31px;
-            border-bottom: 1px solid #e2e7ef;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(12px);
-        }
-
-        .header-title {
-            display: flex;
-            align-items: flex-start;
-            gap: 22px;
-        }
-
-        .menu-button,
-        .notification-button,
-        .user-menu-button {
-            border: 0;
-            background: transparent;
-            color: #0d1830;
-        }
-
-        .menu-button {
-            display: grid;
-            place-items: center;
-            width: 24px;
-            height: 24px;
-            padding: 0;
-        }
-
-        .menu-button svg {
-            width: 23px;
-            height: 23px;
-        }
-
-        .header-title h1 {
-            margin: 0;
-            font-size: 18px;
-            line-height: 1.1;
-            font-weight: 800;
-        }
-
-        .header-copy {
-            display: grid;
-            gap: 8px;
-        }
-
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            color: #68758c;
-            font-size: 12px;
-            line-height: 1;
-            font-weight: 500;
-        }
-
-        .breadcrumb svg {
-            width: 11px;
-            height: 11px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 28px;
-        }
-
-        .notification-button {
-            position: relative;
-            display: grid;
-            place-items: center;
-            width: 26px;
-            height: 30px;
-            padding: 0;
-        }
-
-        .notification-button svg {
-            width: 25px;
-            height: 25px;
-        }
-
-        .notification-count {
-            position: absolute;
-            top: -4px;
-            right: -6px;
-            min-width: 17px;
-            height: 17px;
-            display: grid;
-            place-items: center;
-            border-radius: 99px;
-            color: #fff;
-            background: #ef293d;
-            font-size: 10px;
-            line-height: 1;
-            font-weight: 800;
-        }
-
-        .user-menu-button {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 0;
-        }
-
-        .avatar {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            background: #d9dee7;
-        }
-
-        .avatar svg {
-            width: 22px;
-            height: 22px;
-            color: #768294;
-        }
-
-        .user-copy {
-            text-align: left;
-        }
-
-        .user-copy strong,
-        .user-copy span {
-            display: block;
-        }
-
-        .user-copy strong {
-            font-size: 12px;
-            line-height: 1.2;
-            font-weight: 800;
-        }
-
-        .user-copy span {
-            margin-top: 3px;
-            color: #59677e;
-            font-size: 11px;
-            line-height: 1.2;
-            font-weight: 500;
-        }
-
-        .chevron-down {
-            width: 16px;
-            height: 16px;
-            margin-left: 12px;
-        }
-
-        .app-content {
-            flex: 1;
-            padding: 30px 26px 20px 30px;
-        }
-
-        .app-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            min-height: 55px;
-            padding: 0 31px 0 30px;
-            border-top: 1px solid #e7ecf3;
-            color: #738096;
-            background: #ffffff;
-            font-size: 11px;
-            line-height: 1.4;
-        }
-
-        .app-footer-info {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        .app-footer-info svg {
-            width: 18px;
-            height: 18px;
-            flex: 0 0 auto;
-        }
-
-        .app-footer strong {
-            color: #4e5d72;
-            font-weight: 800;
-        }
-
-        @media (max-width: 1100px) {
-            .app-sidebar {
-                transform: translateX(-100%);
-            }
-
-            .app-main {
-                width: 100%;
-                margin-left: 0;
-            }
-        }
-
-        @media (max-width: 720px) {
-            .app-header {
-                padding: 0 16px;
-            }
-
-            .header-actions {
-                gap: 14px;
-            }
-
-            .user-copy,
-            .chevron-down {
-                display: none;
-            }
-
-            .app-content {
-                padding: 20px 14px;
-            }
-
-            .app-footer {
-                align-items: flex-start;
-                flex-direction: column;
-                padding: 14px;
-            }
-        }
-    </style>
+    {{-- Prevent theme flash --}}
+    <script>
+        (function(){
+            var t = localStorage.getItem('dms-theme') || 'yatika-light';
+            document.getElementById('html-root').setAttribute('data-theme', t);
+        })();
+    </script>
     @stack('styles')
 </head>
-<body>
-    <div class="app-shell">
-        <aside class="app-sidebar">
-            <div class="sidebar-logo">
-                <svg class="sidebar-mark" viewBox="0 0 84 92" fill="none" aria-hidden="true">
-                    <path d="M42 4 78 25v42L42 88 6 67V25L42 4Z" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"/>
-                    <path d="M57 15 21 36v22l21 12 22-13" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M72 33 36 54l16 9 20-12" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M47 25 21 40" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+<body class="antialiased">
+
+<div class="drawer lg:drawer-open min-h-screen">
+    <input id="main-drawer" type="checkbox" class="drawer-toggle" />
+
+    {{-- ═══════════════════ MAIN CONTENT ═══════════════════ --}}
+    <div class="drawer-content flex flex-col min-h-screen bg-base-200">
+
+        {{-- ── Navbar ── --}}
+        <header class="navbar-glass sticky top-0 z-30 px-4 h-14 flex items-center gap-3">
+
+            {{-- Mobile hamburger --}}
+            <label for="main-drawer" class="btn btn-ghost btn-sm btn-square lg:hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                 </svg>
-                <div>
-                    <strong class="sidebar-logo-title">YATIKA CORP</strong>
-                    <span class="sidebar-logo-subtitle">Sistem Manajemen Dokumen</span>
+            </label>
+
+            {{-- Mobile brand --}}
+            <a href="{{ route('dashboard') }}" class="lg:hidden font-bold text-base-content text-sm">Yatika DMS</a>
+
+            {{-- Breadcrumbs --}}
+            <div class="flex-1 hidden lg:flex items-center">
+                <div class="breadcrumbs text-xs text-base-content/50">
+                    <ul>
+                        <li><a href="{{ route('dashboard') }}" class="hover:text-primary transition-colors">Home</a></li>
+                        @yield('breadcrumbs')
+                    </ul>
                 </div>
             </div>
 
-            <nav class="sidebar-nav" aria-label="Navigasi utama">
-                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8v9.45a.75.75 0 0 1-.75.75H15v-6h-6v6H3.75a.75.75 0 0 1-.75-.75V10.8Z"/></svg>
-                    Dashboard
+            {{-- Right controls --}}
+            <div class="flex items-center gap-1 ml-auto">
+
+                {{-- Theme toggle --}}
+                <button id="btn-theme-toggle"
+                    class="btn btn-ghost btn-sm btn-circle tooltip tooltip-bottom"
+                    data-tip="Toggle theme"
+                    aria-label="Toggle theme">
+                    <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                </button>
+
+                {{-- Notifications bell (placeholder) --}}
+                <button class="btn btn-ghost btn-sm btn-circle tooltip tooltip-bottom" data-tip="Notifications">
+                    <div class="indicator">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </div>
+                </button>
+
+                {{-- Divider --}}
+                <div class="w-px h-5 bg-base-300 mx-1"></div>
+
+                {{-- User menu --}}
+                @auth
+                <details class="dropdown dropdown-end">
+                    <summary class="btn btn-ghost btn-sm h-9 px-2 gap-2 rounded-xl cursor-pointer list-none">
+                        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0">
+                            <span class="text-xs font-bold text-white">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                        </div>
+                        <div class="hidden sm:flex flex-col items-start leading-none">
+                            <span class="text-xs font-semibold text-base-content">{{ Str::limit(auth()->user()->name, 18) }}</span>
+                            <span class="text-[10px] text-base-content/50">{{ Str::limit(auth()->user()->email, 22) }}</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-base-content/40 hidden sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </summary>
+                    <ul class="dropdown-content mt-1 bg-base-100 border border-base-200 rounded-xl shadow-xl z-50 w-52 p-1.5 text-sm">
+                        <li class="px-3 py-2.5 pointer-events-none border-b border-base-200 mb-1">
+                            <p class="font-semibold text-base-content text-xs">{{ auth()->user()->name }}</p>
+                            <p class="text-[11px] text-base-content/50 mt-0.5">{{ auth()->user()->email }}</p>
+                        </li>
+                        <li>
+                            <button id="btn-logout" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-error hover:bg-error/10 transition-colors text-xs font-medium">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                Sign out
+                            </button>
+                        </li>
+                    </ul>
+                </details>
+                @endauth
+            </div>
+        </header>
+
+        {{-- ── Page content ── --}}
+        <main class="flex-1 p-4 md:p-6 lg:p-8">
+            @yield('content')
+        </main>
+
+        {{-- ── Footer ── --}}
+        <footer class="px-6 py-3 border-t border-base-300 flex items-center justify-between text-[11px] text-base-content/40">
+            <span>© {{ date('Y') }} PT Yatika Corporindo Tama</span>
+            <span class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-success inline-block"></span>
+                All systems operational
+            </span>
+        </footer>
+    </div>
+
+    {{-- ═══════════════════ SIDEBAR ═══════════════════ --}}
+    <div class="drawer-side z-40">
+        <label for="main-drawer" aria-label="Close sidebar" class="drawer-overlay"></label>
+
+        <aside class="sidebar-gradient flex flex-col w-64 min-h-full border-r border-base-300">
+
+            {{-- Brand --}}
+            <div class="h-14 flex items-center px-5 border-b border-base-300 shrink-0">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="leading-none">
+                        <p class="font-bold text-sm text-base-content">Yatika DMS</p>
+                        <p class="text-[10px] text-base-content/40 mt-0.5">Document Management</p>
+                    </div>
                 </a>
-                <a href="{{ route('documents.index') }}" class="nav-link {{ request()->routeIs('documents.index') ? 'active' : '' }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3.75h7.25L19 8.5v11.75H7V3.75Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 4v5h5M10 13h5M10 16h5M5 6.5v14h11"/></svg>
-                    Dokumen
+            </div>
+
+            {{-- Nav --}}
+            <nav class="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+
+                @php
+                    $navItem = function(string $route, string $label, string $icon, string $routePattern) {
+                        $active = request()->routeIs($routePattern);
+                        return compact('route', 'label', 'icon', 'active');
+                    };
+                @endphp
+
+                {{-- Section: Main --}}
+                <p class="text-[10px] font-semibold uppercase tracking-widest text-base-content/30 px-3 pb-1.5 pt-1">Main</p>
+
+                @php
+                    $mainItems = [
+                        ['route' => route('dashboard'), 'label' => 'Dashboard', 'active' => request()->routeIs('dashboard*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>'],
+                        ['route' => route('documents.index'), 'label' => 'Documents', 'active' => request()->routeIs('documents.*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>'],
+                        ['route' => route('search.index'), 'label' => 'Search', 'active' => request()->routeIs('search.*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>'],
+                    ];
+                @endphp
+
+                @foreach($mainItems as $item)
+                <a href="{{ $item['route'] }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
+                          {{ $item['active']
+                              ? 'bg-primary/10 text-primary font-semibold'
+                              : 'text-base-content/60 hover:text-base-content hover:bg-base-300/60' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 {{ $item['active'] ? 'text-primary' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        {!! $item['icon'] !!}
+                    </svg>
+                    {{ $item['label'] }}
+                    @if($item['active'])
+                    <span class="ml-auto w-1.5 h-1.5 rounded-full bg-primary"></span>
+                    @endif
                 </a>
-                <a href="{{ route('documents.upload.form') }}" class="nav-link {{ request()->routeIs('documents.upload.form') ? 'active' : '' }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15V4m0 0 4 4m-4-4-4 4M5 15v3.25A1.75 1.75 0 0 0 6.75 20h10.5A1.75 1.75 0 0 0 19 18.25V15"/></svg>
-                    Upload Dokumen
+                @endforeach
+
+                {{-- Approvals --}}
+                @canAction('approve', null)
+                @php $approvalActive = request()->routeIs('approvals.*'); @endphp
+                <a href="{{ route('approvals.index') }}"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150
+                          {{ $approvalActive ? 'bg-primary/10 text-primary font-semibold' : 'text-base-content/60 hover:text-base-content hover:bg-base-300/60' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    Approvals
+                    @if($approvalActive)<span class="ml-auto w-1.5 h-1.5 rounded-full bg-primary"></span>@endif
                 </a>
-                <a href="{{ route('search') }}" class="nav-link {{ request()->routeIs('search') ? 'active' : '' }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.5" stroke-width="1.9"/><path stroke-linecap="round" stroke-width="2.2" d="m15.8 15.8 5 5"/></svg>
-                    Pencarian
+                @endCanAction
+
+                {{-- Admin section --}}
+                @php
+                    $isAdmin = auth()->check() && auth()->user()->roles()->where('is_system', true)->exists();
+                    $canManageRoles      = $isAdmin || !empty($userPermissions['manage_roles'] ?? []);
+                    $canManageCompanies  = $isAdmin || !empty($userPermissions['manage_companies'] ?? []);
+                    $canManageMasterData = $isAdmin || !empty($userPermissions['manage_master_data'] ?? []);
+                    $canViewAuditLogs    = $isAdmin || !empty($userPermissions['view_audit_logs'] ?? []);
+                    $showAdmin = $canManageRoles || $canManageCompanies || $canManageMasterData || $canViewAuditLogs;
+                @endphp
+
+                @if($showAdmin)
+                <div class="pt-4 pb-1">
+                    <p class="text-[10px] font-semibold uppercase tracking-widest text-base-content/30 px-3 pb-1.5">Administration</p>
+                </div>
+
+                @if($canManageRoles)
+                @php $ra = request()->routeIs('roles.*'); @endphp
+                <a href="{{ route('roles.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 {{ $ra ? 'bg-primary/10 text-primary font-semibold' : 'text-base-content/60 hover:text-base-content hover:bg-base-300/60' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Roles
+                    @if($ra)<span class="ml-auto w-1.5 h-1.5 rounded-full bg-primary"></span>@endif
                 </a>
-                <a href="{{ route('approvals.index') }}" class="nav-link {{ request()->routeIs('approvals.index') ? 'active' : '' }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3.5 19 6.4v5.4c0 4.45-2.83 7.68-7 8.95-4.17-1.27-7-4.5-7-8.95V6.4l7-2.9Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m8.8 12 2.1 2.1 4.5-4.8"/></svg>
-                    Persetujuan
+                @endif
+
+                @if($canManageCompanies)
+                @php $ca = request()->routeIs('companies.*'); @endphp
+                <a href="{{ route('companies.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 {{ $ca ? 'bg-primary/10 text-primary font-semibold' : 'text-base-content/60 hover:text-base-content hover:bg-base-300/60' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                    Companies
+                    @if($ca)<span class="ml-auto w-1.5 h-1.5 rounded-full bg-primary"></span>@endif
                 </a>
-                <a href="#" class="nav-link">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l2.7 2.7"/></svg>
-                    Status Dokumen
+                @endif
+
+                @if($canManageMasterData)
+                @php $ma = request()->routeIs('master-data.*'); @endphp
+                <a href="{{ route('master-data.discipline-codes.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 {{ $ma ? 'bg-primary/10 text-primary font-semibold' : 'text-base-content/60 hover:text-base-content hover:bg-base-300/60' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582 4 8 4s8 1.79 8 4"/>
+                    </svg>
+                    Master Data
+                    @if($ma)<span class="ml-auto w-1.5 h-1.5 rounded-full bg-primary"></span>@endif
                 </a>
-                <a href="{{ route('admin.discipline-codes') }}" class="nav-link {{ request()->routeIs('admin.discipline-codes', 'admin.document-type-codes', 'admin.system-area-codes') ? 'active' : '' }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.2" stroke-width="1.8"/><rect x="14" y="4" width="5" height="16" rx="1.2" stroke-width="1.8"/><path stroke-linecap="round" stroke-width="1.8" d="M7.5 8h0M7.5 12h0M7.5 16h0M16.5 8h0M16.5 12h0M16.5 16h0"/></svg>
-                    Kode Referensi
-                    <svg class="nav-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="m6 9 6 6 6-6"/></svg>
+                @endif
+
+                @if($canViewAuditLogs)
+                @php $ala = request()->routeIs('audit-logs.*'); @endphp
+                <a href="{{ route('audit-logs.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 {{ $ala ? 'bg-primary/10 text-primary font-semibold' : 'text-base-content/60 hover:text-base-content hover:bg-base-300/60' }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    Audit Logs
+                    @if($ala)<span class="ml-auto w-1.5 h-1.5 rounded-full bg-primary"></span>@endif
                 </a>
-                <a href="#" class="nav-link">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 3.75h7.25L19 8.5v11.75H7V3.75Z"/><path stroke-linecap="round" stroke-width="1.8" d="M10 13h5M10 16h5"/></svg>
-                    Laporan
-                </a>
-                <a href="#" class="nav-link">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.4 15a8.2 8.2 0 0 0 .05-5.9l-2.1-.45a6.6 6.6 0 0 0-1.15-1.15L15.8 5.4a8.2 8.2 0 0 0-5.6 0l-.4 2.1c-.43.31-.82.7-1.15 1.15l-2.1.45a8.2 8.2 0 0 0 .05 5.9l2.05.4c.33.45.72.84 1.15 1.15l.4 2.1a8.2 8.2 0 0 0 5.6 0l.4-2.1c.43-.31.82-.7 1.15-1.15l2.05-.4Z"/></svg>
-                    Pengaturan
-                    <svg class="nav-chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="m6 9 6 6 6-6"/></svg>
-                </a>
-                <a href="#" class="nav-link">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
-                    Pengguna
-                </a>
-                <a href="{{ route('admin.audit-logs') }}" class="nav-link {{ request()->routeIs('admin.audit-logs') ? 'active' : '' }}">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3.5 19 6v6.2c0 4.1-2.8 7-7 8.3-4.2-1.3-7-4.2-7-8.3V6l7-2.5Z"/><path stroke-linecap="round" stroke-width="1.8" d="M9 10h6M10 13h4"/></svg>
-                    Audit Trail
-                </a>
+                @endif
+                @endif
+
             </nav>
 
-            <div class="sidebar-footer">
-                <strong>PT Yatika Corporindo Tama</strong>
-                <span>&copy; 2025 All Rights Reserved.</span>
-                <span>v1.0.0</span>
+            {{-- Sidebar footer --}}
+            <div class="px-4 py-3 border-t border-base-300 flex items-center justify-between">
+                <span class="text-[10px] text-base-content/30 font-medium">v1.0.0</span>
+                <span class="flex items-center gap-1 text-[10px] text-success font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                    Live
+                </span>
             </div>
         </aside>
-
-        <div class="app-main">
-            <header class="app-header">
-                <div class="header-title">
-                    <button class="menu-button" type="button" aria-label="Buka menu">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    </button>
-                    <div class="header-copy">
-                        <h1>@yield('title')</h1>
-                        @hasSection('breadcrumb')
-                            <div class="breadcrumb">
-                                {!! trim($__env->yieldContent('breadcrumb')) !!}
-                            </div>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="header-actions">
-                    <button class="notification-button" type="button" aria-label="Notifikasi">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15.8 17.25H8.2m7.6 0H20l-1.6-1.65a2 2 0 0 1-.56-1.4V11a5.85 5.85 0 0 0-3.9-5.52V4.7a1.94 1.94 0 0 0-3.88 0v.78A5.85 5.85 0 0 0 6.16 11v3.2c0 .52-.2 1.03-.56 1.4L4 17.25h4.2m7.6 0a3.8 3.8 0 0 1-7.6 0"/></svg>
-                        <span class="notification-count">3</span>
-                    </button>
-
-                    <button class="user-menu-button" type="button" aria-label="Menu pengguna">
-                        <span class="avatar">
-                            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12.2a4.35 4.35 0 1 0 0-8.7 4.35 4.35 0 0 0 0 8.7Zm0 2.05c-3.15 0-7.25 1.55-7.25 4.6V20h14.5v-1.15c0-3.05-4.1-4.6-7.25-4.6Z"/></svg>
-                        </span>
-                        <span class="user-copy">
-                            <strong>Admin YTKC</strong>
-                            <span>Administrator</span>
-                        </span>
-                        <svg class="chevron-down" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="m6 9 6 6 6-6"/></svg>
-                    </button>
-                </div>
-            </header>
-
-            <main class="app-content">
-                @yield('content')
-            </main>
-
-            @stack('scripts')
-
-            <footer class="app-footer">
-                <div class="app-footer-info">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="1.7"/><path stroke-linecap="round" stroke-width="1.7" d="M12 11v5M12 8h.01"/></svg>
-                    <span>Sistem ini dibuat untuk mendukung pengelolaan dokumen yang terstruktur, aman, dan mudah diakses.</span>
-                </div>
-                <span><strong>Berdasarkan:</strong> Arsitektur dan Opsi Teknologi -- Sistem Manajemen Dokumen</span>
-            </footer>
-        </div>
     </div>
+</div>
+
+<form id="logout-form" action="{{ route('auth.logout') }}" method="POST" class="hidden">@csrf</form>
+
+<script>
+$(function () {
+    var LIGHT = 'yatika-light', DARK = 'yatika-dark', KEY = 'dms-theme';
+
+    function getTheme() { return document.getElementById('html-root').getAttribute('data-theme') || LIGHT; }
+
+    function applyTheme(t) {
+        document.getElementById('html-root').setAttribute('data-theme', t);
+        localStorage.setItem(KEY, t);
+        if (t === DARK) { $('#icon-sun').removeClass('hidden'); $('#icon-moon').addClass('hidden'); }
+        else            { $('#icon-sun').addClass('hidden');    $('#icon-moon').removeClass('hidden'); }
+    }
+
+    applyTheme(getTheme());
+
+    $('#btn-theme-toggle').on('click', function () {
+        applyTheme(getTheme() === DARK ? LIGHT : DARK);
+    });
+
+    $('#btn-logout').on('click', function () {
+        Swal.fire({
+            title: 'Sign out?',
+            text: 'You will be redirected to the login page.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Sign out',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: 'var(--color-error)',
+            customClass: { popup: 'rounded-2xl' }
+        }).then(function (r) {
+            if (r.isConfirmed) {
+                $.post('{{ route('auth.logout') }}', { _token: '{{ csrf_token() }}' })
+                    .always(function () { window.location.href = '{{ route('login') }}'; });
+            }
+        });
+    });
+});
+</script>
+
+@stack('scripts')
 </body>
 </html>

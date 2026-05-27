@@ -10,6 +10,7 @@ use App\Services\AuditLogService;
 use App\Services\Interfaces\CompanyServiceInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use InvalidArgumentException;
 
 class CompanyController extends Controller
@@ -19,9 +20,15 @@ class CompanyController extends Controller
         private readonly AuditLogService $auditLogService,
     ) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse|View
     {
-        return response()->json(Company::all());
+        if ($request->expectsJson()) {
+            return response()->json(Company::all());
+        }
+
+        return view('companies.index', [
+            'companies' => Company::all(),
+        ]);
     }
 
     public function store(StoreCompanyRequest $request): JsonResponse

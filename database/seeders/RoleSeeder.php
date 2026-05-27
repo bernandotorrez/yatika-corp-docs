@@ -19,6 +19,8 @@ class RoleSeeder extends Seeder
         }
         $adminPermissions['manage_roles'] = true;
         $adminPermissions['manage_companies'] = true;
+        $adminPermissions['manage_master_data'] = true;
+        $adminPermissions['view_audit_logs'] = true;
         $adminPermissions['cross_subsidiary_view'] = true;
 
         $roles = [
