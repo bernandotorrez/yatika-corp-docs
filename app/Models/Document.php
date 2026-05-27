@@ -31,6 +31,10 @@ class Document extends Model
         'status',
         'uploaded_by',
         'uploaded_at',
+        'processing_status',
+        'processing_failed_stage',
+        'processing_error',
+        'processed_at',
     ];
 
     protected function casts(): array
@@ -38,6 +42,7 @@ class Document extends Model
         return [
             'file_size_bytes' => 'integer',
             'uploaded_at' => 'datetime',
+            'processed_at' => 'datetime',
         ];
     }
 
@@ -74,5 +79,10 @@ class Document extends Model
     public function aiClassification(): HasOne
     {
         return $this->hasOne(AIClassification::class);
+    }
+
+    public function chunks(): HasMany
+    {
+        return $this->hasMany(DocumentChunk::class);
     }
 }

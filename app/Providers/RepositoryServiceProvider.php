@@ -22,6 +22,11 @@ use App\Services\Interfaces\AIClassificationServiceInterface;
 use App\Services\Interfaces\RBACServiceInterface;
 use App\Services\Interfaces\CompanyServiceInterface;
 use App\Services\Interfaces\MasterDataServiceInterface;
+use App\Services\Interfaces\ChunkingServiceInterface;
+use App\Services\Interfaces\EmbeddingServiceInterface;
+use App\Services\Interfaces\VectorSearchServiceInterface;
+use App\Services\Interfaces\ChatbotServiceInterface;
+use App\Services\Interfaces\DocumentProcessorServiceInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -49,6 +54,13 @@ class RepositoryServiceProvider extends ServiceProvider
         CompanyServiceInterface::class => \App\Services\CompanyService::class,
         MasterDataServiceInterface::class => \App\Services\MasterDataService::class,
         MasterDataRepositoryInterface::class => \App\Repositories\MasterDataRepository::class,
+
+        // AI Chatbot service bindings
+        ChunkingServiceInterface::class => \App\Services\ChunkingService::class,
+        EmbeddingServiceInterface::class => \App\Services\EmbeddingService::class,
+        VectorSearchServiceInterface::class => \App\Services\VectorSearchService::class,
+        ChatbotServiceInterface::class => \App\Services\ChatbotService::class,
+        DocumentProcessorServiceInterface::class => \App\Services\DocumentProcessorService::class,
     ];
 
     /**

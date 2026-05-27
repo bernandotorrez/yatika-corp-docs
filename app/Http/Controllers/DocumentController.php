@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreDocumentRequest;
+use App\Jobs\ProcessDocumentJob;
 use App\Models\AIClassification;
 use App\Services\AuditLogService;
 use App\Services\Interfaces\AIClassificationServiceInterface;
@@ -85,6 +86,9 @@ class DocumentController extends Controller
                 'category' => $document->document_category,
                 'origin_code' => $document->origin_code,
             ]);
+
+            // Dispatch async document processing pipeline (chunking + embedding)
+            ProcessDocumentJob::dispatch($document->id);
 
             return response()->json([
                 'success' => true,
@@ -190,6 +194,45 @@ class DocumentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to download document.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Retry processing for a document that failed indexing or chunking.
+     */
+    public function retryProcessing(int $id): JsonResponse
+    {
+        try {
+            $document = $this->documentService->getById($id);
+
+            if (!$document) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Document not found.',
+                ], 404);
+            }
+
+            $retryableStatuses = ['indexing_failed', 'chunking_failed'];
+
+            if (!in_array($document->processing_status, $retryableStatuses)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Document is not in a failed state. Only documents with status "indexing_failed" or "chunking_failed" can be retried.',
+                ], 422);
+            }
+
+            ProcessDocumentJob::dispatch($document->id);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Document processing has been restarted.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to retry document processing.',
                 'error' => $e->getMessage(),
             ], 500);
         }

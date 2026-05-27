@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'ai_api' => [
+        'key' => env('AI_API_KEY'),
+    ],
+
 ];
