@@ -48,8 +48,10 @@
 
         .login-page {
             min-height: 100vh;
+            height: 100vh;
             display: grid;
             grid-template-columns: minmax(720px, 51.25vw) minmax(0, 1fr);
+            overflow: auto;
             background: #f8f9fc;
         }
 
@@ -59,7 +61,7 @@
             flex-direction: column;
             min-height: 100vh;
             overflow: hidden;
-            padding: 92px 56px 54px 60px;
+            padding: 58px 56px 32px 60px;
             color: #ffffff;
             background:
                 radial-gradient(circle at 71% 47%, rgba(20, 104, 210, 0.34), transparent 33%),
@@ -123,8 +125,8 @@
         }
 
         .brand-mark {
-            width: 76px;
-            height: 86px;
+            width: 66px;
+            height: 74px;
             flex: 0 0 auto;
         }
 
@@ -136,7 +138,7 @@
         .brand-name {
             margin: 0;
             color: #ffffff;
-            font-size: 38px;
+            font-size: 34px;
             line-height: 1;
             font-weight: 800;
             letter-spacing: 0;
@@ -145,7 +147,7 @@
         .brand-subtitle {
             margin: 0;
             color: rgba(255, 255, 255, 0.86);
-            font-size: 17px;
+            font-size: 15px;
             line-height: 1.2;
             font-weight: 500;
             letter-spacing: 0;
@@ -153,13 +155,13 @@
         }
 
         .brand-copy {
-            margin-top: 104px;
+            margin-top: 64px;
         }
 
         .brand-copy h1 {
             margin: 0;
             color: #ffffff;
-            font-size: clamp(48px, 3.34vw, 60px);
+            font-size: clamp(38px, 2.75vw, 50px);
             line-height: 1.16;
             font-weight: 800;
             letter-spacing: 0;
@@ -167,17 +169,17 @@
 
         .brand-copy p {
             max-width: 520px;
-            margin: 20px 0 0;
+            margin: 16px 0 0;
             color: rgba(255, 255, 255, 0.9);
-            font-size: 19px;
+            font-size: 16px;
             line-height: 1.5;
             font-weight: 400;
         }
 
         .feature-list {
             display: grid;
-            gap: 34px;
-            margin-top: 26px;
+            gap: 16px;
+            margin-top: 20px;
             max-width: 620px;
         }
 
@@ -188,8 +190,8 @@
         }
 
         .feature-icon {
-            width: 60px;
-            height: 60px;
+            width: 48px;
+            height: 48px;
             display: grid;
             place-items: center;
             flex: 0 0 auto;
@@ -201,24 +203,24 @@
         }
 
         .feature-icon svg {
-            width: 35px;
-            height: 35px;
+            width: 29px;
+            height: 29px;
             stroke-width: 2.15;
         }
 
         .feature-text h2 {
             margin: 0;
             color: #ffffff;
-            font-size: 18px;
+            font-size: 15px;
             line-height: 1.25;
             font-weight: 800;
             letter-spacing: 0;
         }
 
         .feature-text p {
-            margin: 8px 0 0;
+            margin: 4px 0 0;
             color: rgba(255, 255, 255, 0.88);
-            font-size: 15px;
+            font-size: 13px;
             line-height: 1.45;
             font-weight: 500;
         }
@@ -226,9 +228,9 @@
         .document-illustration {
             position: absolute;
             right: -138px;
-            top: 292px;
-            width: 486px;
-            height: 548px;
+            top: 252px;
+            width: 438px;
+            height: 494px;
             z-index: 2;
             opacity: 0.68;
             filter: drop-shadow(0 34px 42px rgba(0, 22, 66, 0.35));
@@ -239,7 +241,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 63px 46px 32px;
+            padding: 22px 46px 18px;
             background:
                 radial-gradient(circle at 50% 40%, rgba(235, 241, 250, 0.7), transparent 32%),
                 linear-gradient(90deg, #fbfbfc 0%, #f8f9fb 100%);
@@ -288,57 +290,57 @@
             border-radius: 18px;
             background: rgba(255, 255, 255, 0.96);
             box-shadow: 0 28px 56px rgba(16, 34, 63, 0.15);
-            padding: 40px 44px 34px;
+            padding: 22px 44px 20px;
         }
 
         .lock-emblem {
-            width: 88px;
-            height: 88px;
+            width: 62px;
+            height: 62px;
             display: grid;
             place-items: center;
-            margin: 0 auto 18px;
+            margin: 0 auto 10px;
             border-radius: 999px;
             color: #0452ba;
             background: #eaf2ff;
         }
 
         .lock-emblem svg {
-            width: 46px;
-            height: 46px;
+            width: 32px;
+            height: 32px;
             stroke-width: 1.95;
         }
 
         .login-heading {
             max-width: 390px;
-            margin: 0 auto 32px;
+            margin: 0 auto 18px;
             text-align: center;
         }
 
         .login-heading h1 {
             margin: 0;
             color: #0f1c39;
-            font-size: 32px;
+            font-size: 25px;
             line-height: 1.18;
             font-weight: 800;
             letter-spacing: 0;
         }
 
         .login-heading p {
-            margin: 12px 0 0;
+            margin: 8px 0 0;
             color: #5f6f8d;
-            font-size: 15px;
-            line-height: 1.55;
+            font-size: 13px;
+            line-height: 1.42;
             font-weight: 500;
         }
 
         .login-form {
             display: grid;
-            gap: 22px;
+            gap: 13px;
         }
 
         .field-label {
             display: block;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
             color: #0f1930;
             font-size: 14px;
             line-height: 1.2;
@@ -362,7 +364,7 @@
 
         .input-field {
             width: 100%;
-            height: 52px;
+            height: 44px;
             appearance: none;
             border: 1.5px solid var(--line);
             border-radius: 8px;
@@ -370,8 +372,8 @@
             color: #15223c;
             outline: none;
             padding: 0 18px 0 52px;
-            font-size: 15px;
-            line-height: 52px;
+            font-size: 14px;
+            line-height: 44px;
             font-weight: 500;
             transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
@@ -459,7 +461,7 @@
 
         .btn-primary {
             width: 100%;
-            height: 56px;
+            height: 46px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -468,7 +470,7 @@
             color: #ffffff;
             background: linear-gradient(180deg, #0761d3 0%, #004eb8 100%);
             box-shadow: 0 8px 18px rgba(0, 82, 190, 0.24);
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1;
             font-weight: 800;
             transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
@@ -512,7 +514,7 @@
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
             gap: 15px;
-            margin: 24px 0 18px;
+            margin: 12px 0 10px;
             color: #8a98b0;
             font-size: 14px;
             line-height: 1;
@@ -528,7 +530,7 @@
 
         .btn-helpdesk {
             width: 100%;
-            height: 56px;
+            height: 46px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -537,7 +539,7 @@
             border-radius: 8px;
             color: #0052bb;
             background: #ffffff;
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1;
             font-weight: 800;
             transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
@@ -559,9 +561,9 @@
             display: flex;
             align-items: center;
             gap: 18px;
-            min-height: 70px;
-            margin-top: 24px;
-            padding: 15px 24px;
+            min-height: 54px;
+            margin-top: 10px;
+            padding: 10px 22px;
             border: 1px solid #e2e7ef;
             border-radius: 10px;
             background: #f4f6f9;
@@ -578,7 +580,7 @@
         .security-badge strong {
             display: block;
             color: #1c2d4d;
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.25;
             font-weight: 800;
         }
@@ -587,7 +589,7 @@
             display: block;
             margin-top: 3px;
             color: #65728c;
-            font-size: 13px;
+            font-size: 12px;
             line-height: 1.25;
             font-weight: 500;
         }
@@ -597,7 +599,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            margin-top: 36px;
+            margin-top: 10px;
             padding: 0 14px;
             color: #60708d;
             font-size: 14px;
@@ -633,6 +635,8 @@
             .login-page {
                 display: block;
                 min-height: 100vh;
+                height: auto;
+                overflow: visible;
             }
 
             .brand-panel {
@@ -775,6 +779,20 @@
                         <div class="feature-text">
                             <h2>Approval Dokumen</h2>
                             <p>Proses persetujuan dokumen lebih cepat dan transparan.</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.75 6.75A3.75 3.75 0 0 1 8.5 3h7a3.75 3.75 0 0 1 3.75 3.75v5.5A3.75 3.75 0 0 1 15.5 16H12l-4.75 4v-4A3.75 3.75 0 0 1 3.5 12.25v-5.5h1.25Z"/>
+                                <path stroke-linecap="round" d="M8 8.5h8M8 11.5h5.5"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m16.4 18.2.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6.6-1.3Z"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <h2>AI Chatbot</h2>
+                            <p>Pencarian dokumen lebih mudah pakai AI Chatbot.</p>
                         </div>
                     </div>
                 </div>
